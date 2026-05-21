@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background-color: #fff8dc;
+            margin: 0;
+            padding: 20px;
+        }
+
+        button{
+            font-size: 20px;
+            padding: 10px 20px;
+            margin: 10px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            background-color: skyblue;
+            transition: 0.1s;
+            box-shadow: 0 4px 6px gray;
+            width: 90%;
+            max-width: 300px;
+            min-height: 65px;
+            touch-action: manipulation;
+        }
+
+        button:hover {
+            background-color: deepskyblue;
+        }
+
+        button:active{
+            transform: scale(0.95);
+            transition: 0.1s;
+        }
+
+        #question {
+            font-size: 25px;
+            margin-bottom: 20px;
+            line-height: 1.5;
+            padding: 0 10px;
+        }
+
+        #result {
+            font-size: 45px;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        #subtitle {
+            font-size: 30px;
+            margin-top: -10px;
+            color: brown;
+        }
+
+        #description {
+            font-size: 18px;
+            margin-bottom: 30px;
+            color: dimgray;
+        }
+
+        #comment {
+            font-size: 22px;
+            margin-top: 15px;
+            color: purple;
+        }
+
+        #creator {
+            margin-top: 40px;
+            color: gray;
+        }
+
+        #gameCard {
+            background-color: white;
+            width: 80%;
+            max-width: 700px;
+            margin: 30px auto;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 6px 15px gray;
+        }
+
+        #titleCard {
+            background-color: white;
+            width: 80%;
+            max-width: 700px;
+            margin: 80px auto;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 6px 15px gray;
+        }
+
+        #progress {
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: #444;
+        }
+
+        #choices {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        @keyframes shake {
+            0% { transform: translate(0); }
+            25% { transform: translate(-5px); }
+            50% { transform: translate(5px); }
+            75% { transform: translate(-5px); }
+            100% { transform: translate(0); }
+        }
+
+        @keyframes correctPop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+            100% { transform: scale(1); }
+        }
+
+    </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ぬいぐるみクイズ</title>
+</head>
+
+<body>
+
+    <div id="titleScreen">
+        <div id="titleCard">
+            <h1>ぬいぐるみクイズ</h1>
+            <p id="subtitle">あなたは何問正解できるかな？</p>
+            <p id="description">ぬいぐるみの知識を試してみよう！</p>
+            <p id="creator">制作：大和</p>
+            <button onclick="startGame()">
+                スタート
+            </button>
+        </div>
+    </div>
+
+    <div id="gameScreen" style="display: none;">
+
+        <div id="gameCard">
+
+        <h1>ぬいぐるみクイズ</h1>
+
+        <p id="progress"></p>
+        
+        <p id="question"></p>
+
+        <div id="choices">
+            <button onclick="answer(1)" id="button1"></button>
+            <button onclick="answer(2)" id="button2"></button>
+            <button onclick="answer(3)" id="button3"></button>
+            <button onclick="answer(4)" id="button4"></button>
+        </div>
+
+        <br><br>
+        
+        <button onclick="nextQuiz()" id="nextButton" style="display:none;">
+            次へ
+        </button>
+        
+        <p id="result"></p>
+        <p id="comment"></p>
+
+        <button onclick="restartGame()" id="restartButton" style="display:none;">
+            もう一回遊ぶ
+        </button>
+
+        </div>
+
+    </div>
+
+    
+
+    <script>
+
+        let quiz = [
+
+            {
+                question: "2026年５月まで、ぬいぐるみのリーダーだったのは誰？",
+                correct: "パディントン",
+                choices: ["パディントン", "ちびジェラ", "みみりん", "夏子"],
+                explanation: "６代連続でリーダーに就任しました"
+            },
+            {
+                question: "みんなのアイドルは誰？",
+                correct: "ニーナ",
+                choices: ["ニーナ", "ペコ", "みみりん", "ペン桃"],
+                explanation: "毎月27日にはニーナライブが開催されます"
+            },
+            {
+                question: "パディントンが好きなジャムは何？",
+                correct: "マーマレード",
+                choices: ["イチゴ", "ブルーベリー", "マーマレード", "イチジク"],
+                explanation: "マーマレードはパディントンの大好物です"
+            },
+            {
+                question: "夏子の出身地はどこ？",
+                correct: "宮崎",
+                choices: ["宮崎", "鹿児島", "熊本", "長崎"],
+                explanation: "日向夏は宮崎の特産品です"
+            },
+            {
+                question: "ダイソー出身のクマは誰？",
+                correct: "ジョージ",
+                choices: ["夏子", "城子", "ジョージ", "そらお"],
+                explanation: "ジョージの旧名は「百円均一ジョージ」でした"
+            },
+            {
+                question: "城子はどこのご当地ベアー？",
+                correct: "名古屋城",
+                choices: ["大阪城", "名古屋城", "犬山城", "二条城"],
+                explanation: "城子の本名は「名古屋城子」です"
+            },
+            {
+                question: "トリッピーの好きな食べ物は何？",
+                correct: "豆腐",
+                choices: ["カマボコ", "カニカマ", "はんぺん", "豆腐"],
+                explanation: "トリッピーは豆腐が大好物です"
+            },
+            {
+                question: "ぬいぐるみの初代リーダーは誰？",
+                correct: "みみりん",
+                choices: ["はな", "みみりん", "しまじろう", "ペコ"],
+                explanation: "長年にわたりリーダーを務めました"
+            },
+            {
+                question: "今は亡きゴミ箱は誰？",
+                correct: "豚ゴミ",
+                choices: ["豚ゴミ", "犬ゴミ", "猫ゴミ", "クマゴミ"],
+                explanation: "2024年に体が二つに割れてしまいました"
+            },
+            {
+                question: "コアラスケと同日に我が家に来たぬいぐるみは誰？",
+                correct: "スノー",
+                choices: ["ノース", "コアラシュケ", "ニーナ", "スノー"],
+                explanation: "大和が母さんにプレゼントしたぬいぐるみです"
+            },
+            {
+                question: "パーティーの受付係だったのは誰？",
+                correct: "ペンタン",
+                choices: ["ペン桃", "ペンタン", "ちびダッフィー", "ウォーター"],
+                explanation: "入場券制度の廃止に伴い、受付係も解雇されました"
+            },
+            {
+                question: "ひこにゃんが所属している政党はどこ？",
+                correct: "動物党",
+                choices: ["大和党", "大熊党", "動物党", "労働党"],
+                explanation: "ひこにゃんは動物党の党首を務めています"
+            },
+            {
+                question: "ぬいぐるみの第２代リーダーは誰？",
+                correct: "ちびジェラ",
+                choices: ["ちびジェラ", "みみりん", "パディントン", "夏子"],
+                explanation: "他のぬいぐるみから人気が高かったため、リーダーに選出されました"
+            },
+            {
+                question: "パディントン学校に設置されていたものは何？",
+                correct: "自動販売機",
+                choices: ["自動販売機", "先生の机", "ゴミ箱", "ロッカー"],
+                explanation: "消しゴムカバーを改造して作られた自動販売機でした"
+            },
+            {
+                question: "初代副リーダーは誰？",
+                correct: "はな",
+                choices: ["はな", "みみりん", "しまじろう", "ペコ"],
+                explanation: "初代リーダーの補佐役として活躍しました"
+            },
+            {
+                question: "大和王国三大銀行として不適切なものはどれ？",
+                correct: "悪ミッキー",
+                choices: ["悪ミッキー", "大和銀行（貯金箱）", "プーさん銀行", "カントリーマアム銀行"],
+                explanation: "悪ミッキーにはレアな硬貨しか入っていませんでした"
+            },
+            {
+                question: "みみりんやちびジェラなど、ほとんどのぬいぐるみが住んでいる場所はどこ？",
+                correct: "ぬいぐるみ堂",
+                choices: ["ぬいぐるみ堂", "大和ベッド", "セントラルガーデン", "タッパーエリア"],
+                explanation: "ぬいぐるみ堂は人口密度がとても高い場所です"
+            },
+            {
+                question: "ペン桃の出身地はどこ？",
+                correct: "アクア・トトぎふ",
+                choices: ["アクア・トトぎふ", "名古屋港水族館", "南知多ビーチランド", "美ら海水族館"],
+                explanation: "ペン桃は500円くじのはずれの景品としてやってきました"
+            },
+            {
+                question: "2026年5月にリーダーに就任したのは誰？",
+                correct: "夏子",
+                choices: ["夏子", "そらお", "城子", "ジョージ"],
+                explanation: "スヤスヤ政治に終止符を打ちました"
+            },
+            {
+                question: "１月４日が誕生日のぬいぐるみは誰？",
+                correct: "ペン子",
+                choices: ["ペン子", "ペン桃", "ペンペン", "ペンタン"],
+                explanation: "ペン子ちゃんと大和の誕生日は同じ日です"
+            }
+
+        ];
+
+        let quizNumber = 0;
+        let answered = false;
+        let score = 0;
+
+        quiz.sort(() => Math.random() - 0.5); 
+        
+        document.getElementById("description").textContent = 
+        "全" + quiz.length + "問のクイズに挑戦しよう！";
+
+        function startGame() {
+            document.getElementById("titleScreen").style.display = "none";
+            document.getElementById("gameScreen").style.display = "block";
+            showQuiz();
+        }
+
+        function showQuiz() {
+
+            document.getElementById("restartButton").style.display = "none";
+
+            answered = false;
+
+            quiz[quizNumber].choices.sort(() => Math.random() - 0.5);
+
+            document.getElementById("nextButton").style.display = "none";
+
+            document.getElementById("button1").style.backgroundColor = "";
+            document.getElementById("button2").style.backgroundColor = "";
+            document.getElementById("button3").style.backgroundColor = "";
+            document.getElementById("button4").style.backgroundColor = "";
+            
+            document.getElementById("button1").style.animation = "";
+            document.getElementById("button2").style.animation = "";
+            document.getElementById("button3").style.animation = "";
+            document.getElementById("button4").style.animation = "";
+
+            document.getElementById("question").textContent =
+                "第" + (quizNumber + 1) + " / " + quiz.length + "問　" + quiz[quizNumber].question;
+
+            document.getElementById("button1").textContent =
+                quiz[quizNumber].choices[0];
+
+            document.getElementById("button2").textContent =
+                quiz[quizNumber].choices[1];
+
+            document.getElementById("button3").textContent =
+                quiz[quizNumber].choices[2];
+
+            document.getElementById("button4").textContent =
+                quiz[quizNumber].choices[3];
+            
+            document.getElementById("progress").textContent =
+                "正解数: " + score + " / " + quiz.length;
+
+            document.getElementById("result").textContent = "";
+            document.getElementById("result").style.color = "black";
+            document.getElementById("comment").textContent = "";
+
+        }
+
+        function answer(number) {
+
+            if (answered === true) {
+                return;
+            }
+
+            answered = true;
+
+            for (let i =0; i < 4; i++) {
+                if (
+                    quiz[quizNumber].choices[i]
+                    ===
+                    quiz[quizNumber].correct
+                ) {
+                    document.getElementById("button" + (i + 1))
+                    .style.backgroundColor = "lightgreen";
+                }
+            }
+
+            if (
+                quiz[quizNumber].choices[number - 1]
+                === quiz[quizNumber].correct
+               ) 
+            {
+                document.getElementById("button" + number)
+                .style.backgroundColor =
+                    "lightgreen";
+                document.getElementById("button" + number)
+                .style.animation = "correctPop 0.25s";
+                score++;
+
+                document.getElementById("result").style.color = "green";
+                document.getElementById("result").textContent =
+                    "正解！";
+                document.getElementById("progress").textContent =
+                    "正解数: " + score + " / " + quiz.length;
+                document.getElementById("comment").textContent = 
+                quiz[quizNumber].explanation;
+            }
+
+            else {
+
+                document.getElementById("button" + number)
+                .style.backgroundColor = "red";
+                document.getElementById("button" + number)
+                .style.animation = "shake 0.3s";
+                document.getElementById("result").style.color = "red";
+                document.getElementById("result").textContent =
+                    "不正解... 正解は「" + 
+                    quiz[quizNumber].correct + "」でした。";
+                document.getElementById("progress").textContent =
+                    "正解数: " + score + " / " + quiz.length;
+                document.getElementById("comment").textContent = quiz[quizNumber].explanation;
+
+            }
+
+            document.getElementById("nextButton").style.display =
+                "inline";
+
+        }
+
+        function nextQuiz() {
+
+            quizNumber++;
+
+            if (quizNumber < quiz.length) {
+
+                showQuiz();
+
+            }
+
+            else {
+
+                document.getElementById("result").textContent = "";
+                document.getElementById("comment").textContent = "";
+                document.getElementById("nextButton").style.display = 
+                "none";
+                document.getElementById("restartButton").style.display = 
+                "inline";
+
+
+                document.getElementById("button1").style.display =
+                    "none";
+
+                document.getElementById("button2").style.display =
+                    "none";
+
+                document.getElementById("button3").style.display =
+                    "none";
+
+                document.getElementById("button4").style.display =
+                    "none";
+                
+                document.getElementById("nextButton").style.display =
+                    "none";
+                
+                let rank="";
+                let message = "";
+
+                if (score === quiz.length) {
+                    rank = "👑Sランク！伝説のモフリスト！";
+                    message = "全問正解おめでとう！"
+                }
+                else if (score >= quiz.length * 0.8) {
+                    rank = "🏆Aランク！ぬいぐるみ評議会メンバー！";
+                    message = "かなりの実力者！"
+                }
+                else if (score >= quiz.length * 0.6) {
+                    rank = "✨🥈Bランク！モフモフ研究員！";
+                    message = "ぬいぐるみ知識は十分豊富！"
+                }
+                else if (score >= quiz.length * 0.4) {
+                    rank = "🙂Cランク！ぬいぐるみ住民！";
+                    message = "これからの成長に期待！"
+                }
+                else if (score >= quiz.length * 0.2) {
+                    rank = "😵Dランク！ジャム不足民！";
+                    message = "まずはマーマレード補給だ！"
+                }
+                else {
+                    rank = "💀Eランク！";
+                    message = "ぬいぐるみ界への知識が足りない...！"
+                }
+
+                document.getElementById("question").textContent =
+                    "クイズ終了！ " + quiz.length + "問中 " + score + "問正解！";
+                document.getElementById("progress").textContent =
+                    "最終結果: " + score + " / " + quiz.length;
+                document.getElementById("comment").textContent = message;
+                let resultText = document.getElementById("result");
+
+                if (score === quiz.length){
+                    resultText.style.color = "gold";
+                }
+                else if (score >= quiz.length * 0.8) {
+                    resultText.style.color = "red";
+                }
+                else if (score >= quiz.length * 0.6) {
+                    resultText.style.color = "blue";
+                }
+                else if (score >= quiz.length * 0.4) {
+                    resultText.style.color = "green";
+                }
+                else if (score >= quiz.length * 0.2) {
+                    resultText.style.color = "orange";
+                }
+
+                else {
+                    resultText.style.color = "gray";
+                }
+
+                resultText.textContent = rank;
+
+
+            }
+
+        }
+
+        function restartGame() {
+            quizNumber = 0;
+            score = 0;
+            answered = false;
+            quiz.sort(() => Math.random() - 0.5);
+
+            document.getElementById("button1").style.display =
+                "inline";
+
+            document.getElementById("button2").style.display =
+                "inline";
+
+            document.getElementById("button3").style.display =
+                "inline";
+
+            document.getElementById("button4").style.display =
+                "inline";
+            
+            showQuiz();
+        }
+
+    </script>
+
+</body>
+
+</html>
